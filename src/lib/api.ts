@@ -1,6 +1,6 @@
 import type { ApiResult, ApiUser, AuthResult, Tokens } from './types';
 
-const API_BASE = (process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:5000/api/v1').replace(/\/$/, '');
+export const API_BASE = (process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:5000/api/v1').replace(/\/$/, '');
 
 export const API_ORIGIN = API_BASE.replace(/\/api\/v1\/?$/, '');
 

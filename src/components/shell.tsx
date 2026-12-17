@@ -5,6 +5,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import {
   CalendarCheck,
   CalendarDays,
+  Camera,
   ChefHat,
   FileText,
   Flag,
@@ -25,6 +26,7 @@ import { initials } from '@/lib/format';
 const NAV = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/restaurants', label: 'Restaurants', icon: UtensilsCrossed },
+  { href: '/guest-photos', label: 'Guest photos', icon: Camera },
   { href: '/users', label: 'Users', icon: Users },
   { href: '/reservations', label: 'Reservations', icon: CalendarCheck },
   { href: '/events', label: 'Events', icon: CalendarDays },

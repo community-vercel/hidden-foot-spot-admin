@@ -22,6 +22,7 @@ Hidden Food Spots platform. It consumes the backend API directly
 | `/translations` | Google Cloud Translation status, cache browser, auto-translate (with force), manual translations, cache deletion |
 | `/audit-logs` | Read-only administrative audit trail with metadata inspector |
 | `/settings` | Own profile (name, phone, avatar, preferred language) and password change |
+| `/onboarding` | Public restaurant onboarding form (shared access code, save draft, emailed private resume link) — not behind admin login |
 
 ## Prerequisites
 
@@ -105,6 +106,7 @@ That change is isolated to `src/lib/api.ts` plus the login/logout flow.
 src/
   app/
     login/                 sign-in (admin-only)
+    onboarding/            public restaurant onboarding form (access-code gate)
     (admin)/               authenticated section (sidebar shell + guard)
       dashboard/  restaurants/  users/  reservations/
       events/     bookings/     cuisines/  reports/

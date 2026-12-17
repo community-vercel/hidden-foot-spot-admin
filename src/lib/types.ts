@@ -102,6 +102,19 @@ export interface RestaurantListItem {
   rejection_reason: string | null;
   is_featured: boolean;
   reservation_enabled: boolean;
+  social_facebook_url: string | null;
+  social_instagram_url: string | null;
+  social_tiktok_url: string | null;
+  viral_video_urls: string[] | null;
+  influencer_review_urls: string[] | null;
+  best_photo_spot: string | null;
+  signature_dish_id: string | null;
+  creator_table_available: boolean;
+  creator_table_conditions: string | null;
+  x_factors: string[] | null;
+  whatsapp_number: string | null;
+  zalo_number: string | null;
+  payment_mode?: string;
   published_at: string | null;
   created_at: string;
   updated_at: string;
@@ -126,6 +139,9 @@ export interface ReservationSettings {
   is_enabled: boolean;
   slot_duration_minutes: number;
   max_guests_per_slot: number;
+  max_tables_per_slot: number;
+  capacity_basis: 'seats' | 'tables';
+  pending_blocks_capacity: boolean;
   min_notice_hours: number;
   advance_booking_days: number;
   max_party_size: number;
@@ -139,7 +155,20 @@ export interface Photo {
   caption: string | null;
   category: string;
   sort_order: number;
+  moderation_status: 'pending' | 'approved' | 'rejected';
+  source: 'owner' | 'guest';
+  submitted_by: string | null;
+  moderation_note: string | null;
+  reviewed_by: string | null;
+  reviewed_at: string | null;
   created_at: string;
+}
+
+export interface ModerationPhoto extends Photo {
+  restaurant_name: string;
+  restaurant_slug: string;
+  submitted_by_name: string | null;
+  submitted_by_email: string | null;
 }
 
 export interface MenuCategory {
@@ -163,7 +192,41 @@ export interface MenuItem {
   image_url: string | null;
   is_available: boolean;
   is_signature: boolean;
+  is_vegetarian: boolean;
+  is_vegan: boolean;
+  is_gluten_free: boolean;
+  is_nut_free: boolean;
+  dietary_notes: string | null;
   sort_order: number;
+}
+
+export interface TastingMenuCourse {
+  id?: string;
+  name: string;
+  description: string | null;
+  course_type: string;
+  sort_order: number;
+  is_optional: boolean;
+  dietary_notes: string | null;
+}
+
+export interface TastingMenu {
+  id: string;
+  restaurant_id: string;
+  name: string;
+  description: string | null;
+  price_vnd: string | number;
+  currency: string;
+  welcome_drink_included: boolean;
+  welcome_drink_description: string | null;
+  is_active: boolean;
+  available_days: number[] | null;
+  available_from: string | null;
+  available_until: string | null;
+  min_guests: number;
+  max_guests: number;
+  dietary_notes: string | null;
+  courses: TastingMenuCourse[];
 }
 
 export interface Completion {
@@ -180,6 +243,9 @@ export interface RestaurantDetail extends RestaurantListItem {
   opening_hours: OpeningHour[];
   reservation_settings: ReservationSettings;
   menu: MenuCategory[];
+  tasting_menus: TastingMenu[];
+  signature_dish: MenuItem | null;
+  x_factor_details?: Array<{ code: string; label: string }>;
   upcoming_events: EventItem[];
   owner?: ApiUser | null;
   completion?: Completion;
@@ -193,6 +259,7 @@ export interface Reservation {
   reservation_date: string;
   reservation_time: string;
   party_size: number;
+  tables_count?: number;
   special_request: string | null;
   status: string;
   owner_note: string | null;
