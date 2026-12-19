@@ -374,7 +374,7 @@ function TranslationsInner() {
           <h2 className="flex items-center gap-2 text-sm font-semibold text-stone-900">
             <Languages className="h-4 w-4 text-teal-700" /> Translations for one entity
           </h2>
-          <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-[200px_1fr_auto]">
+          <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-[200px_1fr_auto]">
             <Select
               value={entityType}
               onChange={(e) => setEntityType(e.target.value as EntityType)}
@@ -462,7 +462,7 @@ function TranslationsInner() {
         </div>
       </div>
 
-      <div className="mb-4 grid max-w-xl grid-cols-2 gap-3">
+      <div className="mb-4 grid max-w-xl grid-cols-1 gap-3 sm:grid-cols-2">
         <Select
           value={filterEntity}
           onChange={(e) => {

@@ -135,15 +135,15 @@ export default function SettingsPage() {
     <div>
       <PageHeader title="Settings" subtitle="Your administrator account and security." />
 
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-5">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
         <form onSubmit={(e) => void onSaveProfile(e)} className={`${cardCls} xl:col-span-3`}>
           <div className="flex items-center gap-4">
-            <span className="flex h-14 w-14 items-center justify-center rounded-full bg-teal-700 text-lg font-bold text-white">
+            <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-teal-700 text-lg font-bold text-white">
               {initials(profile.full_name)}
             </span>
-            <div>
+            <div className="min-w-0">
               <h2 className="text-base font-semibold text-stone-900">Profile</h2>
-              <p className="text-sm capitalize text-stone-500">
+              <p className="truncate text-sm capitalize text-stone-500">
                 {profile.role} · {profile.status}
                 {user && user.email !== profile.email ? ` · signed in as ${user.email}` : ''}
               </p>
