@@ -147,14 +147,6 @@ export default function LoginPage() {
               </Button>
             </form>
 
-            <div className="mt-6 rounded-xl bg-stone-50 px-4 py-3 text-xs leading-relaxed text-stone-600">
-              <p className="font-semibold text-stone-800">Local development</p>
-              <p className="mt-0.5">
-                Seeded admin: <code className="font-mono">admin@hiddenfoodspots.com</code> /{' '}
-                <code className="font-mono">Admin@12345</code>
-              </p>
-              <p>The panel talks to NEXT_PUBLIC_API_BASE_URL (default http://localhost:5000/api/v1).</p>
-            </div>
           </div>
           <p className="mt-4 text-center text-xs text-stone-400">
             Access is restricted to accounts with the <span className="font-semibold">admin</span> role.

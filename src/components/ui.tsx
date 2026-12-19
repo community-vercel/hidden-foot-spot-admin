@@ -257,8 +257,8 @@ export function Modal({
 }) {
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-[90] flex items-start justify-center overflow-y-auto bg-stone-900/50 p-4 backdrop-blur-[2px]">
-      <div className={`my-8 w-full rounded-2xl bg-white shadow-xl ${wide ? 'max-w-3xl' : 'max-w-lg'}`}>
+    <div className="fixed inset-0 z-[90] flex items-start justify-center overflow-y-auto bg-stone-900/50 p-3 backdrop-blur-[2px] sm:p-4">
+      <div className={`my-4 w-full rounded-2xl bg-white shadow-xl sm:my-8 ${wide ? 'max-w-3xl' : 'max-w-lg'}`}>
         <div className="flex items-center justify-between border-b border-stone-200 px-5 py-4">
           <h2 className="text-base font-semibold text-stone-900">{title}</h2>
           <button type="button" onClick={onClose} className="rounded-lg p-1.5 text-stone-500 hover:bg-stone-100" aria-label="Close">
