@@ -136,8 +136,8 @@ export default function SettingsPage() {
       <PageHeader title="Settings" subtitle="Your administrator account and security." />
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
-        <form onSubmit={(e) => void onSaveProfile(e)} className={`${cardCls} lg:col-span-3`}>
-          <div className="flex items-center gap-4">
+        <form onSubmit={(e) => void onSaveProfile(e)} className={`${cardCls} p-4 sm:p-5 lg:col-span-3`}>
+          <div className="flex flex-wrap items-center gap-4">
             <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-teal-700 text-lg font-bold text-white">
               {initials(profile.full_name)}
             </span>
@@ -178,7 +178,7 @@ export default function SettingsPage() {
         </form>
 
         <div className="space-y-6 lg:col-span-2">
-          <form onSubmit={(e) => void onChangePassword(e)} className={cardCls}>
+          <form onSubmit={(e) => void onChangePassword(e)} className={`${cardCls} p-4 sm:p-5`}>
             <h2 className="flex items-center gap-2 text-base font-semibold text-stone-900">
               <KeyRound className="h-4 w-4 text-teal-700" /> Change password
             </h2>
@@ -211,7 +211,7 @@ export default function SettingsPage() {
             </div>
           </form>
 
-          <div className={cardCls}>
+          <div className={`${cardCls} p-4 sm:p-5`}>
             <h3 className="text-sm font-semibold text-stone-900">Session</h3>
             <p className="mt-1 text-sm leading-relaxed text-stone-600">
               Access tokens refresh automatically while you work. If a refresh fails you will be returned to sign-in.

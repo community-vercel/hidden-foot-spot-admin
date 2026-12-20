@@ -362,8 +362,8 @@ export function RatingStars({ rating }: { rating?: string | number | null }) {
 
 export function TableWrap({ children }: { children: ReactNode }) {
   return (
-    <div className={`${cardCls} overflow-hidden`}>
-      <div className="overflow-x-auto">{children}</div>
+    <div className={`${cardCls} min-w-0 overflow-hidden`}>
+      <div className="overflow-x-auto [contain:paint]">{children}</div>
     </div>
   );
 }

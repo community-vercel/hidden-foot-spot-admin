@@ -326,7 +326,7 @@ function TranslationsInner() {
       />
 
       <div className="mb-4 grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <div className={`${cardCls} lg:col-span-1`}>
+        <div className={`${cardCls} p-4 sm:p-5 lg:col-span-1`}>
           <h2 className="flex items-center gap-2 text-sm font-semibold text-stone-900">
             <Globe className="h-4 w-4 text-teal-700" /> Translation provider
           </h2>
@@ -370,7 +370,7 @@ function TranslationsInner() {
           ) : null}
         </div>
 
-        <div className={`${cardCls} lg:col-span-2`}>
+        <div className={`${cardCls} p-4 sm:p-5 lg:col-span-2`}>
           <h2 className="flex items-center gap-2 text-sm font-semibold text-stone-900">
             <Languages className="h-4 w-4 text-teal-700" /> Translations for one entity
           </h2>
@@ -425,38 +425,58 @@ function TranslationsInner() {
             ) : entityRows.length === 0 ? (
               <p className="text-sm text-stone-500">No cached translations yet for this entity.</p>
             ) : (
-              <TableWrap>
-                <table className="w-full min-w-[560px]">
-                  <thead className="border-b border-stone-200 bg-stone-50">
-                    <tr>
-                      <th className={thCls}>Field</th>
-                      <th className={thCls}>Locale</th>
-                      <th className={thCls}>Text</th>
-                      <th className={thCls}>Provider</th>
-                      <th className={thCls}>Updated</th>
-                      <th className={thCls}>Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-stone-100">
-                    {entityRows.map((t) => (
-                      <tr key={t.id}>
-                        <td className={tdCls}>
-                          <code className="rounded bg-stone-100 px-1.5 py-0.5 text-xs font-mono">{t.field}</code>
-                        </td>
-                        <td className={tdCls}>{t.locale}</td>
-                        <td className={tdCls}>
-                          <span className="block max-w-[280px] truncate" title={t.text}>{truncate(t.text, 80)}</span>
-                        </td>
-                        <td className={tdCls}>{t.provider === 'manual' ? <Badge value="approved">Manual</Badge> : <Badge value="pending">{t.provider}</Badge>}</td>
-                        <td className={tdCls}>{fmtDateTime(t.updated_at)}</td>
-                        <td className={tdCls}>
-                          <RowActions row={t} onEdit={() => openManual(t)} onDelete={() => setDeleteTarget(t)} />
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </TableWrap>
+              <>
+                <ul className="space-y-3 md:hidden">
+                  {entityRows.map((t) => (
+                    <li key={t.id} className="rounded-xl border border-stone-200 p-3">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex flex-wrap items-center gap-2 text-xs">
+                          <code className="rounded bg-stone-100 px-1.5 py-0.5 font-mono">{t.field}</code>
+                          <span className="rounded bg-stone-100 px-1.5 py-0.5">{t.locale}</span>
+                          {t.provider === 'manual' ? <Badge value="approved">Manual</Badge> : <Badge value="pending">{t.provider}</Badge>}
+                        </div>
+                        <RowActions row={t} onEdit={() => openManual(t)} onDelete={() => setDeleteTarget(t)} />
+                      </div>
+                      <p className="mt-2 break-words text-sm text-stone-800">{t.text}</p>
+                      <p className="mt-1 text-xs text-stone-500">{fmtDateTime(t.updated_at)}</p>
+                    </li>
+                  ))}
+                </ul>
+                <div className="hidden md:block">
+                  <TableWrap>
+                    <table className="w-full min-w-[560px]">
+                      <thead className="border-b border-stone-200 bg-stone-50">
+                        <tr>
+                          <th className={thCls}>Field</th>
+                          <th className={thCls}>Locale</th>
+                          <th className={thCls}>Text</th>
+                          <th className={thCls}>Provider</th>
+                          <th className={thCls}>Updated</th>
+                          <th className={thCls}>Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-stone-100">
+                        {entityRows.map((t) => (
+                          <tr key={t.id}>
+                            <td className={tdCls}>
+                              <code className="rounded bg-stone-100 px-1.5 py-0.5 text-xs font-mono">{t.field}</code>
+                            </td>
+                            <td className={tdCls}>{t.locale}</td>
+                            <td className={tdCls}>
+                              <span className="block max-w-[280px] truncate" title={t.text}>{truncate(t.text, 80)}</span>
+                            </td>
+                            <td className={tdCls}>{t.provider === 'manual' ? <Badge value="approved">Manual</Badge> : <Badge value="pending">{t.provider}</Badge>}</td>
+                            <td className={tdCls}>{fmtDateTime(t.updated_at)}</td>
+                            <td className={tdCls}>
+                              <RowActions row={t} onEdit={() => openManual(t)} onDelete={() => setDeleteTarget(t)} />
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </TableWrap>
+                </div>
+              </>
             )}
           </div>
         </div>
@@ -505,43 +525,65 @@ function TranslationsInner() {
         <EmptyState title="No cached translations" message="Run an automatic translation or add a manual one to populate the cache." />
       ) : (
         <>
-          <TableWrap>
-            <table className="w-full min-w-[860px]">
-              <thead className="border-b border-stone-200 bg-stone-50">
-                <tr>
-                  <th className={thCls}>Entity</th>
-                  <th className={thCls}>Field</th>
-                  <th className={thCls}>Locale</th>
-                  <th className={thCls}>Text</th>
-                  <th className={thCls}>Provider</th>
-                  <th className={thCls}>Updated</th>
-                  <th className={thCls}>Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-stone-100">
-                {items.map((t) => (
-                  <tr key={t.id} className="hover:bg-stone-50">
-                    <td className={tdCls}>
-                      <Badge value={t.entity_type} />
-                      <span className="mt-1 block font-mono text-xs text-stone-500">{shortId(t.entity_id)}</span>
-                    </td>
-                    <td className={tdCls}>
-                      <code className="rounded bg-stone-100 px-1.5 py-0.5 text-xs font-mono">{t.field}</code>
-                    </td>
-                    <td className={tdCls}>{t.locale}</td>
-                    <td className={tdCls}>
-                      <span className="block max-w-[300px] truncate" title={t.text}>{truncate(t.text, 90)}</span>
-                    </td>
-                    <td className={tdCls}>{t.provider === 'manual' ? <Badge value="approved">Manual</Badge> : <Badge value="pending">{t.provider}</Badge>}</td>
-                    <td className={tdCls}>{fmtDateTime(t.updated_at)}</td>
-                    <td className={tdCls}>
-                      <RowActions row={t} onEdit={() => openManual(t)} onDelete={() => setDeleteTarget(t)} />
-                    </td>
+          <ul className="space-y-3 md:hidden">
+            {items.map((t) => (
+              <li key={t.id} className={`${cardCls} p-4`}>
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <Badge value={t.entity_type} />
+                    <span className="mt-1 block font-mono text-xs text-stone-500">{shortId(t.entity_id)}</span>
+                  </div>
+                  <RowActions row={t} onEdit={() => openManual(t)} onDelete={() => setDeleteTarget(t)} />
+                </div>
+                <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
+                  <code className="rounded bg-stone-100 px-1.5 py-0.5 font-mono">{t.field}</code>
+                  <span className="rounded bg-stone-100 px-1.5 py-0.5">{t.locale}</span>
+                  {t.provider === 'manual' ? <Badge value="approved">Manual</Badge> : <Badge value="pending">{t.provider}</Badge>}
+                </div>
+                <p className="mt-2 break-words text-sm text-stone-800">{t.text}</p>
+                <p className="mt-1 text-xs text-stone-500">{fmtDateTime(t.updated_at)}</p>
+              </li>
+            ))}
+          </ul>
+          <div className="hidden md:block">
+            <TableWrap>
+              <table className="w-full min-w-[860px]">
+                <thead className="border-b border-stone-200 bg-stone-50">
+                  <tr>
+                    <th className={thCls}>Entity</th>
+                    <th className={thCls}>Field</th>
+                    <th className={thCls}>Locale</th>
+                    <th className={thCls}>Text</th>
+                    <th className={thCls}>Provider</th>
+                    <th className={thCls}>Updated</th>
+                    <th className={thCls}>Actions</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </TableWrap>
+                </thead>
+                <tbody className="divide-y divide-stone-100">
+                  {items.map((t) => (
+                    <tr key={t.id} className="hover:bg-stone-50">
+                      <td className={tdCls}>
+                        <Badge value={t.entity_type} />
+                        <span className="mt-1 block font-mono text-xs text-stone-500">{shortId(t.entity_id)}</span>
+                      </td>
+                      <td className={tdCls}>
+                        <code className="rounded bg-stone-100 px-1.5 py-0.5 text-xs font-mono">{t.field}</code>
+                      </td>
+                      <td className={tdCls}>{t.locale}</td>
+                      <td className={tdCls}>
+                        <span className="block max-w-[300px] truncate" title={t.text}>{truncate(t.text, 90)}</span>
+                      </td>
+                      <td className={tdCls}>{t.provider === 'manual' ? <Badge value="approved">Manual</Badge> : <Badge value="pending">{t.provider}</Badge>}</td>
+                      <td className={tdCls}>{fmtDateTime(t.updated_at)}</td>
+                      <td className={tdCls}>
+                        <RowActions row={t} onEdit={() => openManual(t)} onDelete={() => setDeleteTarget(t)} />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </TableWrap>
+          </div>
           <PaginationBar pagination={pagination} onPage={setPage} />
         </>
       )}
@@ -621,11 +663,11 @@ function TranslationsInner() {
             />
             Force re-translate (ignore cache)
           </label>
-          <div className="flex justify-end gap-2 border-t border-stone-100 pt-4">
-            <Button type="button" variant="secondary" onClick={() => setTranslateOpen(false)} disabled={translating}>
+          <div className="flex flex-col-reverse gap-2 border-t border-stone-100 pt-4 sm:flex-row sm:justify-end">
+            <Button type="button" variant="secondary" className="w-full sm:w-auto" onClick={() => setTranslateOpen(false)} disabled={translating}>
               Cancel
             </Button>
-            <Button type="submit" loading={translating}>
+            <Button type="submit" className="w-full sm:w-auto" loading={translating}>
               <Sparkles className="h-4 w-4" /> Translate now
             </Button>
           </div>
@@ -681,11 +723,11 @@ function TranslationsInner() {
             onChange={(e) => setManualForm({ ...manualForm, text: e.target.value })}
             placeholder="The manually reviewed translation…"
           />
-          <div className="flex justify-end gap-2 border-t border-stone-100 pt-4">
-            <Button type="button" variant="secondary" onClick={() => setManualOpen(false)} disabled={savingManual}>
+          <div className="flex flex-col-reverse gap-2 border-t border-stone-100 pt-4 sm:flex-row sm:justify-end">
+            <Button type="button" variant="secondary" className="w-full sm:w-auto" onClick={() => setManualOpen(false)} disabled={savingManual}>
               Cancel
             </Button>
-            <Button type="submit" loading={savingManual}>
+            <Button type="submit" className="w-full sm:w-auto" loading={savingManual}>
               Save translation
             </Button>
           </div>
