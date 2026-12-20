@@ -136,7 +136,7 @@ export default function SettingsPage() {
       <PageHeader title="Settings" subtitle="Your administrator account and security." />
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
-        <form onSubmit={(e) => void onSaveProfile(e)} className={`${cardCls} xl:col-span-3`}>
+        <form onSubmit={(e) => void onSaveProfile(e)} className={`${cardCls} lg:col-span-3`}>
           <div className="flex items-center gap-4">
             <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-teal-700 text-lg font-bold text-white">
               {initials(profile.full_name)}
@@ -171,13 +171,13 @@ export default function SettingsPage() {
           </div>
 
           <div className="mt-6 flex justify-end border-t border-stone-100 pt-4">
-            <Button type="submit" loading={savingProfile}>
+            <Button type="submit" className="w-full sm:w-auto" loading={savingProfile}>
               {savingProfile ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} Save profile
             </Button>
           </div>
         </form>
 
-        <div className="space-y-6 xl:col-span-2">
+        <div className="space-y-6 lg:col-span-2">
           <form onSubmit={(e) => void onChangePassword(e)} className={cardCls}>
             <h2 className="flex items-center gap-2 text-base font-semibold text-stone-900">
               <KeyRound className="h-4 w-4 text-teal-700" /> Change password
@@ -205,7 +205,7 @@ export default function SettingsPage() {
               />
             </div>
             <div className="mt-5 flex justify-end border-t border-stone-100 pt-4">
-              <Button type="submit" variant="danger" loading={changingPassword}>
+              <Button type="submit" variant="danger" className="w-full sm:w-auto" loading={changingPassword}>
                 Change password &amp; sign out
               </Button>
             </div>

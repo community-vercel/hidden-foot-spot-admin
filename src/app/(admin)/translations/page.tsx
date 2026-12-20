@@ -311,17 +311,17 @@ function TranslationsInner() {
         title="Translations"
         subtitle="Cloud-translated content cache plus manual overrides for every translatable entity."
         actions={
-          <>
-            <Button variant="secondary" size="sm" onClick={() => { void loadStatus(); void loadList(); }}>
+          <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap">
+            <Button variant="secondary" size="sm" className="w-full sm:w-auto" onClick={() => { void loadStatus(); void loadList(); }}>
               <RefreshCw className="h-4 w-4" /> Refresh
             </Button>
-            <Button size="sm" variant="secondary" onClick={() => openTranslate()}>
+            <Button size="sm" variant="secondary" className="w-full sm:w-auto" onClick={() => openTranslate()}>
               <Sparkles className="h-4 w-4" /> Auto-translate entity
             </Button>
-            <Button size="sm" onClick={() => openManual()}>
+            <Button size="sm" className="w-full sm:w-auto" onClick={() => openManual()}>
               <Pencil className="h-4 w-4" /> Add manual translation
             </Button>
-          </>
+          </div>
         }
       />
 
@@ -336,17 +336,17 @@ function TranslationsInner() {
             <Skeleton className="mt-3 h-20" />
           ) : (
             <dl className="mt-3 space-y-2 text-sm">
-              <div className="flex items-center justify-between">
-                <dt className="text-stone-500">Provider</dt>
-                <dd className="font-medium">{status.provider}</dd>
+              <div className="flex items-center justify-between gap-2">
+                <dt className="shrink-0 text-stone-500">Provider</dt>
+                <dd className="min-w-0 truncate text-right font-medium">{status.provider}</dd>
               </div>
-              <div className="flex items-center justify-between">
-                <dt className="text-stone-500">Configured</dt>
-                <dd>{status.configured ? <Badge value="approved">API key set</Badge> : <Badge value="draft">Key missing</Badge>}</dd>
+              <div className="flex items-center justify-between gap-2">
+                <dt className="shrink-0 text-stone-500">Configured</dt>
+                <dd className="min-w-0 text-right">{status.configured ? <Badge value="approved">API key set</Badge> : <Badge value="draft">Key missing</Badge>}</dd>
               </div>
-              <div className="flex items-center justify-between">
-                <dt className="text-stone-500">Default language</dt>
-                <dd className="font-medium">{status.default_language}</dd>
+              <div className="flex items-center justify-between gap-2">
+                <dt className="shrink-0 text-stone-500">Default language</dt>
+                <dd className="min-w-0 truncate text-right font-medium">{status.default_language}</dd>
               </div>
               <div>
                 <dt className="text-stone-500">Target locales</dt>
@@ -394,7 +394,7 @@ function TranslationsInner() {
               placeholder="Entity UUID…"
               className="w-full rounded-lg border border-stone-300 px-3 py-2 font-mono text-sm shadow-sm outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/25"
             />
-            <Button variant="secondary" onClick={() => void loadEntityTranslations(entityType, entityId)} loading={entityLoading}>
+            <Button variant="secondary" className="w-full sm:w-auto" onClick={() => void loadEntityTranslations(entityType, entityId)} loading={entityLoading}>
               Load
             </Button>
           </div>
