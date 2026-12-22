@@ -8,32 +8,122 @@ export interface OpeningHourRow {
 }
 
 export interface OnboardingData {
+  /* Visit / internal */
+  assignedRep: string;
+  visitDate: string;
+
+  /* Restaurant address & basics */
   restaurantName: string;
   description: string;
   countryOfOrigin: string;
   addressLine: string;
+  postalCode: string;
   city: string;
+  neighborhood: string;
   country: string;
   priceRange: string;
+  averageSpendVnd: string;
   coverImageUrl: string;
   cuisineIds: string[];
   cuisineNames: string[];
+  cuisineOther: string;
+  mealTimes: string[];
+  mealTimeNotes: string;
   phone: string;
   contactEmail: string;
   website: string;
   whatsappNumber: string;
   zaloNumber: string;
   googleMapsUrl: string;
+  entranceNavigationTip: string;
+  nearbyLandmark: string;
+  transitDistance: string;
+  recommendedTransport: string;
+
+  /* Company & invoicing */
+  invoicingSameAsRestaurant: boolean;
+  legalCompanyName: string;
+  invoicingStreetAddress: string;
+  invoicingPostalCode: string;
+  invoicingCity: string;
+  invoicingCountry: string;
+  businessRegistrationNo: string;
+  vatTaxId: string;
+  additionalLicenseNumbers: string;
+
+  /* Contact & reservations */
+  reservationContactName: string;
+  preferredBookingChannel: string;
+  preferredBookingChannelOther: string;
+  urgentFloorContact: string;
+  urgentFloorPhone: string;
+  floorLanguages: string[];
+  floorLanguagesOther: string;
+  frontLanguages: string[];
+  frontLanguagesOther: string;
+  urgentUpdateChannel: string;
+  urgentUpdateLanguage: string;
+
+  /* Experience, wow factor & social */
   socialFacebookUrl: string;
   socialInstagramUrl: string;
   socialTikTokUrl: string;
+  youtubeMediaUrl: string;
   viralVideoUrls: string;
   influencerReviewUrls: string;
   xFactors: string[];
+  xFactorsOther: string;
   bestPhotoSpot: string;
   signatureDishName: string;
+  creatorCollaboration: string;
   creatorTableAvailable: boolean;
   creatorTableConditions: string;
+
+  /* Guest offer */
+  welcomeDrinkStatus: string;
+  welcomeDrinkOffering: string;
+  welcomeDrinkEligibility: string;
+  welcomeDrinkEligibilityCustom: string;
+  welcomeDrinkConditions: string;
+  signatureMenuStatus: string;
+  bookingModel: string;
+  curatedMenusCount: string;
+  vegetarianProvisions: string[];
+  menuArchitecture: string;
+  commissionAgreement: string;
+  commissionNotes: string;
+  prepLeadTime: string;
+  publicMenuStructure: string;
+  englishMenuStatus: string;
+  translationWorkflow: string;
+  translationTerms: string;
+  dietaryTags: string[];
+  dietaryDetails: string;
+
+  /* Photography & rights */
+  imagerySourcingPlan: string;
+  assetLicenseConfirmed: string;
+  photographyNotes: string;
+
+  /* Founding partner */
+  foundingPartnerTier: string;
+  foundingPartnerProvisions: string;
+  marketingConsent: string;
+  decalStatus: string;
+  decalLocation: string;
+  decalVariant: string;
+
+  /* Research */
+  chefSpotlightInterest: string;
+
+  /* Audit & acknowledgement */
+  auditChecklist: string[];
+  frontOfHouseRecognition: string;
+  partnerAcknowledgement: boolean;
+  partnerInitials: string;
+  partnerAcknowledgedDate: string;
+
+  /* Opening hours */
   openingHours: OpeningHourRow[];
 }
 
@@ -96,6 +186,54 @@ export const FALLBACK_X_FACTORS: OnboardingXFactor[] = [
   { code: 'secret_mystery', label: 'Secret Mystery Option' },
 ];
 
+export const MEAL_TIMES = [
+  { value: 'breakfast', label: 'Breakfast (morning service, coffee, breakfast items)' },
+  { value: 'lunch', label: 'Lunch (midday service, business sets, à la carte)' },
+  { value: 'dinner', label: 'Dinner (evening service, dinner menus, night experience)' },
+];
+
+export const LANGUAGE_OPTIONS = [
+  { value: 'english', label: 'English (fluent / functional)' },
+  { value: 'vietnamese', label: 'Vietnamese' },
+];
+
+export const DIETARY_TAGS = [
+  { value: 'vegetarian', label: 'Vegetarian' },
+  { value: 'vegan', label: 'Vegan' },
+  { value: 'gluten_free', label: 'Gluten-free' },
+  { value: 'allergen_warnings', label: 'Allergen / nut warnings' },
+];
+
+export const VEGETARIAN_PROVISIONS = [
+  { value: 'vegetarian', label: 'Vegetarian option' },
+  { value: 'vegan', label: 'Vegan option' },
+  { value: 'neither', label: 'Neither' },
+  { value: 'on_request', label: 'On request' },
+];
+
+export const AUDIT_CHECKLIST = [
+  {
+    value: 'schedule',
+    label: 'Operating schedule and scheduled closure periods confirmed',
+  },
+  {
+    value: 'seating',
+    label: 'Seating allocations and dedicated reservation caps defined',
+  },
+  {
+    value: 'menu',
+    label: 'Complete culinary descriptions, currency units and dish pricing finalized',
+  },
+  {
+    value: 'media',
+    label: 'High-resolution gallery and video walkthrough assets linked',
+  },
+  {
+    value: 'contacts',
+    label: 'Operational contacts, escalation paths and notification preferences verified',
+  },
+];
+
 export function defaultOpeningHours(): OpeningHourRow[] {
   return Array.from({ length: 7 }, (_, dayOfWeek) => ({
     dayOfWeek,
@@ -106,6 +244,8 @@ export function defaultOpeningHours(): OpeningHourRow[] {
 }
 
 const asString = (value: unknown) => (typeof value === 'string' ? value : '');
+const asStringArray = (value: unknown) =>
+  Array.isArray(value) ? value.map(String).filter(Boolean) : [];
 
 /**
  * Convert saved JSON (which may be from an older save with missing fields)
@@ -120,32 +260,111 @@ export function normalizeOnboardingData(raw: unknown): OnboardingData {
   const savedHours = Array.isArray(source.openingHours) ? source.openingHours : [];
 
   return {
+    assignedRep: asString(source.assignedRep),
+    visitDate: asString(source.visitDate),
+
     restaurantName: asString(source.restaurantName),
     description: asString(source.description),
     countryOfOrigin: asString(source.countryOfOrigin),
     addressLine: asString(source.addressLine),
+    postalCode: asString(source.postalCode),
     city: asString(source.city),
+    neighborhood: asString(source.neighborhood),
     country: asString(source.country),
     priceRange: asString(source.priceRange),
+    averageSpendVnd: asString(source.averageSpendVnd),
     coverImageUrl: asString(source.coverImageUrl),
-    cuisineIds: Array.isArray(source.cuisineIds) ? source.cuisineIds.map(String) : [],
-    cuisineNames: Array.isArray(source.cuisineNames) ? source.cuisineNames.map(String) : [],
+    cuisineIds: asStringArray(source.cuisineIds),
+    cuisineNames: asStringArray(source.cuisineNames),
+    cuisineOther: asString(source.cuisineOther),
+    mealTimes: asStringArray(source.mealTimes),
+    mealTimeNotes: asString(source.mealTimeNotes),
     phone: asString(source.phone),
     contactEmail: asString(source.contactEmail),
     website: asString(source.website),
     whatsappNumber: asString(source.whatsappNumber),
     zaloNumber: asString(source.zaloNumber),
     googleMapsUrl: asString(source.googleMapsUrl),
+    entranceNavigationTip: asString(source.entranceNavigationTip),
+    nearbyLandmark: asString(source.nearbyLandmark),
+    transitDistance: asString(source.transitDistance),
+    recommendedTransport: asString(source.recommendedTransport),
+
+    invoicingSameAsRestaurant: Boolean(source.invoicingSameAsRestaurant),
+    legalCompanyName: asString(source.legalCompanyName),
+    invoicingStreetAddress: asString(source.invoicingStreetAddress),
+    invoicingPostalCode: asString(source.invoicingPostalCode),
+    invoicingCity: asString(source.invoicingCity),
+    invoicingCountry: asString(source.invoicingCountry),
+    businessRegistrationNo: asString(source.businessRegistrationNo),
+    vatTaxId: asString(source.vatTaxId),
+    additionalLicenseNumbers: asString(source.additionalLicenseNumbers),
+
+    reservationContactName: asString(source.reservationContactName),
+    preferredBookingChannel: asString(source.preferredBookingChannel),
+    preferredBookingChannelOther: asString(source.preferredBookingChannelOther),
+    urgentFloorContact: asString(source.urgentFloorContact),
+    urgentFloorPhone: asString(source.urgentFloorPhone),
+    floorLanguages: asStringArray(source.floorLanguages),
+    floorLanguagesOther: asString(source.floorLanguagesOther),
+    frontLanguages: asStringArray(source.frontLanguages),
+    frontLanguagesOther: asString(source.frontLanguagesOther),
+    urgentUpdateChannel: asString(source.urgentUpdateChannel),
+    urgentUpdateLanguage: asString(source.urgentUpdateLanguage),
+
     socialFacebookUrl: asString(source.socialFacebookUrl),
     socialInstagramUrl: asString(source.socialInstagramUrl),
     socialTikTokUrl: asString(source.socialTikTokUrl),
+    youtubeMediaUrl: asString(source.youtubeMediaUrl),
     viralVideoUrls: asString(source.viralVideoUrls),
     influencerReviewUrls: asString(source.influencerReviewUrls),
-    xFactors: Array.isArray(source.xFactors) ? source.xFactors.map(String) : [],
+    xFactors: asStringArray(source.xFactors),
+    xFactorsOther: asString(source.xFactorsOther),
     bestPhotoSpot: asString(source.bestPhotoSpot),
     signatureDishName: asString(source.signatureDishName),
+    creatorCollaboration: asString(source.creatorCollaboration),
     creatorTableAvailable: Boolean(source.creatorTableAvailable),
     creatorTableConditions: asString(source.creatorTableConditions),
+
+    welcomeDrinkStatus: asString(source.welcomeDrinkStatus),
+    welcomeDrinkOffering: asString(source.welcomeDrinkOffering),
+    welcomeDrinkEligibility: asString(source.welcomeDrinkEligibility),
+    welcomeDrinkEligibilityCustom: asString(source.welcomeDrinkEligibilityCustom),
+    welcomeDrinkConditions: asString(source.welcomeDrinkConditions),
+    signatureMenuStatus: asString(source.signatureMenuStatus),
+    bookingModel: asString(source.bookingModel),
+    curatedMenusCount: asString(source.curatedMenusCount),
+    vegetarianProvisions: asStringArray(source.vegetarianProvisions),
+    menuArchitecture: asString(source.menuArchitecture),
+    commissionAgreement: asString(source.commissionAgreement),
+    commissionNotes: asString(source.commissionNotes),
+    prepLeadTime: asString(source.prepLeadTime),
+    publicMenuStructure: asString(source.publicMenuStructure),
+    englishMenuStatus: asString(source.englishMenuStatus),
+    translationWorkflow: asString(source.translationWorkflow),
+    translationTerms: asString(source.translationTerms),
+    dietaryTags: asStringArray(source.dietaryTags),
+    dietaryDetails: asString(source.dietaryDetails),
+
+    imagerySourcingPlan: asString(source.imagerySourcingPlan),
+    assetLicenseConfirmed: asString(source.assetLicenseConfirmed),
+    photographyNotes: asString(source.photographyNotes),
+
+    foundingPartnerTier: asString(source.foundingPartnerTier),
+    foundingPartnerProvisions: asString(source.foundingPartnerProvisions),
+    marketingConsent: asString(source.marketingConsent),
+    decalStatus: asString(source.decalStatus),
+    decalLocation: asString(source.decalLocation),
+    decalVariant: asString(source.decalVariant),
+
+    chefSpotlightInterest: asString(source.chefSpotlightInterest),
+
+    auditChecklist: asStringArray(source.auditChecklist),
+    frontOfHouseRecognition: asString(source.frontOfHouseRecognition),
+    partnerAcknowledgement: Boolean(source.partnerAcknowledgement),
+    partnerInitials: asString(source.partnerInitials),
+    partnerAcknowledgedDate: asString(source.partnerAcknowledgedDate),
+
     openingHours: defaultHours.map((row) => {
       const found = savedHours.find(
         (item) =>
