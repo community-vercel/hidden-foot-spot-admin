@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Suspense } from 'react';
-import { apiGet, apiPatch } from '@/lib/api';
+import { apiGet, apiPost } from '@/lib/api';
 import { fmtDate } from '@/lib/format';
 import { useToast } from '@/components/providers';
 import {
@@ -55,7 +55,7 @@ function AutoScoutPage() {
   const loadCountries = useCallback(async () => {
     setLoadingLocations(true);
     try {
-      const countriesData = await apiGet<Location[]>('/api/v1/admin/scout/countries');
+      const countriesData = await apiGet<Location[]>('/admin/scout/countries');
       setCountries(countriesData || []);
     } catch (err) {
       toast('error', err instanceof Error ? err.message : 'Could not load countries.');
@@ -71,7 +71,7 @@ function AutoScoutPage() {
       return;
     }
     try {
-      const provincesData = await apiGet<Location[]>(`/api/v1/admin/scout/provinces/${cId}`);
+      const provincesData = await apiGet<Location[]>(`/admin/scout/provinces/${cId}`);
       setProvinces(provincesData || []);
       setCities([]);
     } catch (err) {
@@ -85,7 +85,7 @@ function AutoScoutPage() {
       return;
     }
     try {
-      const citiesData = await apiGet<Location[]>(`/api/v1/admin/scout/cities/${pId}`);
+      const citiesData = await apiGet<Location[]>(`/admin/scout/cities/${pId}`);
       setCities(citiesData || []);
     } catch (err) {
       toast('error', err instanceof Error ? err.message : 'Could not load cities.');
@@ -96,7 +96,7 @@ function AutoScoutPage() {
     setLoadingJobs(true);
     setErrorJobs(null);
     try {
-      const jobsResult = await apiGet<{ jobs: Job[]; total: number }>('/api/v1/admin/scout/jobs', {
+      const jobsResult = await apiGet<{ jobs: Job[]; total: number }>('/admin/scout/jobs', {
         page: '1',
         limit: '50',
       });
@@ -121,13 +121,11 @@ function AutoScoutPage() {
     setLoadingJobs(true);
     setErrorJobs(null);
     try {
-      await apiPatch('/api/v1/admin/scout/jobs', {
-        query: {
-          countryId,
-          provinceId: provinceId || undefined,
-          cityId: cityId || undefined,
-          requestedCount,
-        },
+      await apiPost('/admin/scout/jobs', {
+        countryId,
+        provinceId: provinceId || undefined,
+        cityId: cityId || undefined,
+        requestedCount: Number(requestedCount) || 10,
       });
       toast('success', 'Scouting job started');
       await loadJobs();
