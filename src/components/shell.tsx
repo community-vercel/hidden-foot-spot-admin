@@ -17,6 +17,7 @@ import {
   Menu,
   ScrollText,
   Settings,
+  Search,
   Ticket,
   Users,
   UtensilsCrossed,
@@ -29,6 +30,7 @@ import { initials } from '@/lib/format';
 const NAV = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/restaurants', label: 'Restaurants', icon: UtensilsCrossed },
+  { href: '/auto-scout', label: 'Auto-Scout', icon: Search },
   { href: '/guest-photos', label: 'Guest photos', icon: Camera },
   { href: '/users', label: 'Users', icon: Users },
   { href: '/reservations', label: 'Reservations', icon: CalendarCheck },
