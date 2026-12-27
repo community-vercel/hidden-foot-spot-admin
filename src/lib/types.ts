@@ -418,6 +418,7 @@ export interface TranslationRow {
   provider: string;
   created_at: string;
   updated_at: string;
+  entity_label?: string | null;
 }
 
 export interface TranslationStatus {

@@ -14,7 +14,6 @@ import {
   ConfirmModal,
   EmptyState,
   ErrorState,
-  Input,
   Modal,
   PageHeader,
   PaginationBar,
@@ -28,10 +27,14 @@ import {
 } from '@/components/ui';
 
 interface TranslateForm {
-  entityType: EntityType;
-  entityId: string;
+  entityType: EntityType | 'all';
   locales: string[];
   force: boolean;
+}
+
+interface EntityOption {
+  id: string;
+  label: string;
 }
 
 interface ManualForm {
@@ -82,11 +85,12 @@ function TranslationsInner() {
   const [entityRows, setEntityRows] = useState<TranslationRow[]>([]);
   const [entityLoading, setEntityLoading] = useState(false);
   const [entityError, setEntityError] = useState<string | null>(null);
+  const [optionsByType, setOptionsByType] = useState<Record<string, EntityOption[]>>({});
+  const [optionsLoadingType, setOptionsLoadingType] = useState<string | null>(null);
 
   const [translateOpen, setTranslateOpen] = useState(false);
   const [translateForm, setTranslateForm] = useState<TranslateForm>({
     entityType: 'restaurant',
-    entityId: '',
     locales: [],
     force: false,
   });
@@ -184,10 +188,34 @@ function TranslationsInner() {
 
   const targetLocales = languages.length > 0 ? languages.map((l) => l.code) : status?.target_locales || [];
 
-  function openTranslate(entity?: { entityType: EntityType; entityId: string }) {
+  const ensureEntityOptions = useCallback(async (type: EntityType) => {
+    setOptionsLoadingType(type);
+    try {
+      const data = await apiGet<EntityOption[]>(`/admin/translations/entities/${type}`);
+      setOptionsByType((prev) => ({ ...prev, [type]: data }));
+    } catch (err) {
+      toast('error', errorMessage(err));
+      setOptionsByType((prev) => ({ ...prev, [type]: [] }));
+    } finally {
+      setOptionsLoadingType((prev) => (prev === type ? null : prev));
+    }
+  }, [toast]);
+
+  useEffect(() => {
+    if (!optionsByType[entityType]) void ensureEntityOptions(entityType);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [entityType]);
+
+  // Keep the selected entity visible in the picker even when it comes from a
+  // deep link or an older translation row and is not in the loaded page.
+  function withSelectedOption(options: EntityOption[], id: string, label?: string | null) {
+    if (!id || options.some((o) => o.id === id)) return options;
+    return [{ id, label: label || '' }, ...options];
+  }
+
+  function openTranslate() {
     setTranslateForm({
-      entityType: entity?.entityType ?? entityType,
-      entityId: entity?.entityId ?? entityId,
+      entityType,
       locales: targetLocales.filter((c) => c !== status?.default_language),
       force: false,
     });
@@ -204,6 +232,7 @@ function TranslationsInner() {
         locale: row.locale,
         text: row.text,
       });
+      if (!optionsByType[row.entity_type]) void ensureEntityOptions(row.entity_type);
     } else {
       setEditingRow(null);
       setManualForm({
@@ -213,45 +242,41 @@ function TranslationsInner() {
         locale: targetLocales.find((c) => c !== status?.default_language) || 'vi',
         text: '',
       });
+      if (!optionsByType[entityType]) void ensureEntityOptions(entityType);
     }
     setManualOpen(true);
   }
 
   async function onTranslate(event: FormEvent) {
     event.preventDefault();
-    if (!translateForm.entityId.trim()) {
-      toast('error', 'Enter the entity ID to translate.');
-      return;
-    }
     if (translateForm.locales.length === 0) {
       toast('error', 'Select at least one target language.');
       return;
     }
     setTranslating(true);
     try {
-      const result = await apiPost<{ translated: number; cached: number; failed: number; errors?: string[] }>(
-        '/admin/translations/translate',
+      const result = await apiPost<{ entities: number; translated: number; cached: number; failed: number; errors?: Array<{ message: string }> }>(
+        '/admin/translations/translate-all',
         {
-          entityType: translateForm.entityType,
-          entityId: translateForm.entityId.trim(),
+          entityType: translateForm.entityType === 'all' ? undefined : translateForm.entityType,
           locales: translateForm.locales,
           force: translateForm.force,
         },
       );
       toast(
         result.failed > 0 ? 'error' : 'success',
-        `Translated ${result.translated}, reused ${result.cached} cache entr${result.cached === 1 ? 'y' : 'ies'}${
+        `Checked ${result.entities} item${result.entities === 1 ? '' : 's'}: translated ${result.translated}, reused ${result.cached} cached${
           result.failed ? `, ${result.failed} failed` : ''
         }.`,
       );
       if (result.errors && result.errors.length > 0) {
-        toast('error', result.errors[0]);
+        toast('error', result.errors[0].message);
       }
       setTranslateOpen(false);
       void loadList();
-      setEntityType(translateForm.entityType);
-      setEntityId(translateForm.entityId.trim());
-      void loadEntityTranslations(translateForm.entityType, translateForm.entityId.trim());
+      if (entityId.trim()) {
+        void loadEntityTranslations(entityType, entityId.trim());
+      }
     } catch (err) {
       toast('error', errorMessage(err));
     } finally {
@@ -262,7 +287,7 @@ function TranslationsInner() {
   async function onSaveManual(event: FormEvent) {
     event.preventDefault();
     if (!manualForm.entityId.trim()) {
-      toast('error', 'Enter the entity ID.');
+      toast('error', 'Select an item first.');
       return;
     }
     setSavingManual(true);
@@ -316,7 +341,7 @@ function TranslationsInner() {
               <RefreshCw className="h-4 w-4" /> Refresh
             </Button>
             <Button size="sm" variant="secondary" className="w-full sm:w-auto" onClick={() => openTranslate()}>
-              <Sparkles className="h-4 w-4" /> Auto-translate entity
+              <Sparkles className="h-4 w-4" /> Auto-translate
             </Button>
             <Button size="sm" className="w-full sm:w-auto" onClick={() => openManual()}>
               <Pencil className="h-4 w-4" /> Add manual translation
@@ -374,10 +399,15 @@ function TranslationsInner() {
           <h2 className="flex items-center gap-2 text-sm font-semibold text-stone-900">
             <Languages className="h-4 w-4 text-teal-700" /> Translations for one entity
           </h2>
-          <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-[200px_1fr_auto]">
+          <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-[200px_1fr]">
             <Select
               value={entityType}
-              onChange={(e) => setEntityType(e.target.value as EntityType)}
+              onChange={(e) => {
+                setEntityType(e.target.value as EntityType);
+                setEntityId('');
+                setEntityRows([]);
+                setEntityError(null);
+              }}
             >
               {ENTITY_TYPES.map((t) => (
                 <option key={t} value={t}>
@@ -385,31 +415,41 @@ function TranslationsInner() {
                 </option>
               ))}
             </Select>
-            <input
+            <Select
               value={entityId}
-              onChange={(e) => setEntityId(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') void loadEntityTranslations(entityType, entityId);
+              onChange={(e) => {
+                const id = e.target.value;
+                setEntityId(id);
+                if (id) void loadEntityTranslations(entityType, id);
+                else setEntityRows([]);
               }}
-              placeholder="Entity UUID…"
-              className="w-full rounded-lg border border-stone-300 px-3 py-2 font-mono text-sm shadow-sm outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/25"
-            />
-            <Button variant="secondary" className="w-full sm:w-auto" onClick={() => void loadEntityTranslations(entityType, entityId)} loading={entityLoading}>
-              Load
-            </Button>
+              disabled={optionsLoadingType === entityType}
+            >
+              <option value="">
+                {optionsLoadingType === entityType
+                  ? 'Loading…'
+                  : `Select a ${ENTITY_LABELS[entityType].toLowerCase()}…`}
+              </option>
+              {withSelectedOption(optionsByType[entityType] || [], entityId).map((o) => (
+                <option key={o.id} value={o.id}>
+                  {o.label ? `${o.label} (${shortId(o.id)})` : shortId(o.id)}
+                </option>
+              ))}
+            </Select>
           </div>
           <div className="mt-2 flex flex-wrap gap-2">
             <button
               type="button"
-              onClick={() => openTranslate({ entityType, entityId })}
+              onClick={() => openTranslate()}
               className="inline-flex items-center rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-xs font-semibold text-stone-700 shadow-sm hover:bg-stone-50"
             >
-              <Sparkles className="mr-1.5 h-3.5 w-3.5" /> Auto-translate this entity
+              <Sparkles className="mr-1.5 h-3.5 w-3.5" /> Auto-translate all {ENTITY_LABELS[entityType].toLowerCase()}s
             </button>
             <button
               type="button"
               onClick={() => openManual()}
-              className="inline-flex items-center rounded-lg bg-teal-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-teal-800"
+              disabled={!entityId}
+              className="inline-flex items-center rounded-lg bg-teal-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Pencil className="mr-1.5 h-3.5 w-3.5" /> New manual translation
             </button>
@@ -421,9 +461,9 @@ function TranslationsInner() {
             ) : entityError ? (
               <p className="text-sm text-red-600">{entityError}</p>
             ) : !entityId.trim() ? (
-              <p className="text-sm text-stone-500">Paste an entity ID (e.g. from a restaurant page URL) to inspect its cached translations.</p>
+              <p className="text-sm text-stone-500">Pick an item above to see its cached translations.</p>
             ) : entityRows.length === 0 ? (
-              <p className="text-sm text-stone-500">No cached translations yet for this entity.</p>
+              <p className="text-sm text-stone-500">No cached translations yet for this item.</p>
             ) : (
               <>
                 <ul className="space-y-3 md:hidden">
@@ -531,7 +571,9 @@ function TranslationsInner() {
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <Badge value={t.entity_type} />
-                    <span className="mt-1 block font-mono text-xs text-stone-500">{shortId(t.entity_id)}</span>
+                    <span className="mt-1 block text-xs text-stone-600">
+                      {t.entity_label || shortId(t.entity_id)}
+                    </span>
                   </div>
                   <RowActions row={t} onEdit={() => openManual(t)} onDelete={() => setDeleteTarget(t)} />
                 </div>
@@ -564,7 +606,9 @@ function TranslationsInner() {
                     <tr key={t.id} className="hover:bg-stone-50">
                       <td className={tdCls}>
                         <Badge value={t.entity_type} />
-                        <span className="mt-1 block font-mono text-xs text-stone-500">{shortId(t.entity_id)}</span>
+                        <span className="mt-1 block text-xs text-stone-600">
+                          {t.entity_label || shortId(t.entity_id)}
+                        </span>
                       </td>
                       <td className={tdCls}>
                         <code className="rounded bg-stone-100 px-1.5 py-0.5 text-xs font-mono">{t.field}</code>
@@ -588,33 +632,29 @@ function TranslationsInner() {
         </>
       )}
 
-      <Modal open={translateOpen} title="Auto-translate entity" onClose={() => setTranslateOpen(false)} wide>
+      <Modal open={translateOpen} title="Auto-translate" onClose={() => setTranslateOpen(false)} wide>
         <form onSubmit={(e) => void onTranslate(e)} className="space-y-4">
           {!status?.configured ? (
             <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs leading-relaxed text-amber-800">
               No Google Translate API key is configured on the backend, so this will fail with a 503 error. You can still submit it to see the server response, or use manual translations instead.
             </p>
           ) : null}
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <Select
-              label="Entity type"
-              value={translateForm.entityType}
-              onChange={(e) => setTranslateForm({ ...translateForm, entityType: e.target.value as EntityType })}
-            >
-              {ENTITY_TYPES.map((t) => (
-                <option key={t} value={t}>
-                  {ENTITY_LABELS[t]}
-                </option>
-              ))}
-            </Select>
-            <Input
-              label="Entity ID"
-              required
-              value={translateForm.entityId}
-              onChange={(e) => setTranslateForm({ ...translateForm, entityId: e.target.value })}
-              placeholder="UUID of the restaurant / event / …"
-            />
-          </div>
+          <p className="text-sm text-stone-600">
+            The server finds the content for you. Pick a content type, choose languages, and press Translate.
+            Existing translations are reused unless you force a new translation.
+          </p>
+          <Select
+            label="Content type"
+            value={translateForm.entityType}
+            onChange={(e) => setTranslateForm({ ...translateForm, entityType: e.target.value as EntityType | 'all' })}
+          >
+            <option value="all">All content ({ENTITY_TYPES.length} types)</option>
+            {ENTITY_TYPES.map((t) => (
+              <option key={t} value={t}>
+                {ENTITY_LABELS[t]}
+              </option>
+            ))}
+          </Select>
           <div>
             <span className="mb-1.5 block text-sm font-medium text-stone-700">Target languages</span>
             <div className="flex max-h-44 flex-wrap gap-2 overflow-y-auto rounded-lg border border-stone-200 p-3">
@@ -678,11 +718,12 @@ function TranslationsInner() {
         <form onSubmit={(e) => void onSaveManual(e)} className="space-y-4">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Select
-              label="Entity type"
+              label="Content type"
               value={manualForm.entityType}
               onChange={(e) => {
                 const next = e.target.value as EntityType;
-                setManualForm({ ...manualForm, entityType: next, field: (TRANSLATABLE_FIELDS[next] || ['name'])[0] });
+                setManualForm({ ...manualForm, entityType: next, entityId: '', field: (TRANSLATABLE_FIELDS[next] || ['name'])[0] });
+                if (!optionsByType[next]) void ensureEntityOptions(next);
               }}
             >
               {ENTITY_TYPES.map((t) => (
@@ -700,13 +741,23 @@ function TranslationsInner() {
             </Select>
           </div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <Input
-              label="Entity ID"
+            <Select
+              label={ENTITY_LABELS[manualForm.entityType]}
               required
               value={manualForm.entityId}
               onChange={(e) => setManualForm({ ...manualForm, entityId: e.target.value })}
-              placeholder="UUID"
-            />
+            >
+              <option value="">{optionsLoadingType === manualForm.entityType ? 'Loading…' : 'Select an item…'}</option>
+              {withSelectedOption(
+                optionsByType[manualForm.entityType] || [],
+                manualForm.entityId,
+                editingRow?.entity_label,
+              ).map((o) => (
+                <option key={o.id} value={o.id}>
+                  {o.label ? `${o.label} (${shortId(o.id)})` : shortId(o.id)}
+                </option>
+              ))}
+            </Select>
             <Select label="Locale" value={manualForm.locale} onChange={(e) => setManualForm({ ...manualForm, locale: e.target.value })}>
               {targetLocales.map((c) => (
                 <option key={c} value={c}>
@@ -739,7 +790,7 @@ function TranslationsInner() {
         title="Delete cached translation?"
         message={
           deleteTarget
-            ? `The ${deleteTarget.locale} translation of “${deleteTarget.field}” (${shortId(deleteTarget.entity_id)}) will be removed. The next request will fall back to the source text or re-translate.`
+            ? `The ${deleteTarget.locale} translation of “${deleteTarget.field}” for “${deleteTarget.entity_label || shortId(deleteTarget.entity_id)}” will be removed. The next request will fall back to the source text or re-translate.`
             : ''
         }
         confirmLabel="Delete translation"

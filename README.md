@@ -19,7 +19,7 @@ Hidden Food Spots platform. It consumes the backend API directly
 | `/reports` | Customer reports queue with review modal (status + admin note) |
 | `/content` | Homepage content blocks keyed by `^[a-z0-9_]+$` (upsert by key) |
 | `/languages` | Supported languages, default-language switching, add/edit/remove |
-| `/translations` | Google Cloud Translation status, cache browser, auto-translate (with force), manual translations, cache deletion |
+| `/translations` | Google Cloud Translation status, cache browser, one-click auto-translate by content type (with force), manual translations with item picker, cache deletion |
 | `/audit-logs` | Read-only administrative audit trail with metadata inspector |
 | `/settings` | Own profile (name, phone, avatar, preferred language) and password change |
 | `/onboarding` | Public restaurant onboarding form (shared access code, save draft, emailed private resume link) — not behind admin login |
