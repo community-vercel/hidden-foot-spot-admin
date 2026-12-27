@@ -4,9 +4,9 @@ import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Eye, RefreshCw, Search } from 'lucide-react';
 import { apiGet, apiPatch, apiRequest } from '@/lib/api';
-import type { Pagination, Report } from '@/lib/types';
+import type { Analytics, Pagination, Report } from '@/lib/types';
 import { PAGE_LIMIT, REPORT_STATUSES } from '@/lib/constants';
-import { errorMessage, fmtDateTime, shortId, truncate } from '@/lib/format';
+import { errorMessage, fmtDateTime, num, shortId, truncate } from '@/lib/format';
 import { useToast } from '@/components/providers';
 import {
   Badge,
@@ -18,11 +18,18 @@ import {
   PaginationBar,
   Select,
   Skeleton,
+  StatCard,
   TableWrap,
   Textarea,
   tdCls,
   thCls,
 } from '@/components/ui';
+import {
+  CategoryBarChart,
+  ChartCard,
+  DonutChart,
+  ReportsTrendChart,
+} from '@/components/charts';
 
 export default function ReportsPage() {
   const { toast } = useToast();
@@ -39,6 +46,15 @@ export default function ReportsPage() {
   const [editStatus, setEditStatus] = useState('open');
   const [editNote, setEditNote] = useState('');
   const [saving, setSaving] = useState(false);
+  const [analytics, setAnalytics] = useState<Analytics | null>(null);
+
+  const loadAnalytics = useCallback(async () => {
+    try {
+      setAnalytics(await apiGet<Analytics>('/admin/analytics'));
+    } catch {
+      // Chart data is optional; the report list still works without it.
+    }
+  }, []);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -58,7 +74,8 @@ export default function ReportsPage() {
 
   useEffect(() => {
     void load();
-  }, [load]);
+    void loadAnalytics();
+  }, [load, loadAnalytics]);
 
   async function openDetail(report: Report) {
     setDetail(report);
@@ -104,19 +121,63 @@ export default function ReportsPage() {
     return null;
   }
 
+  const countByStatus = (statusName: string) =>
+    num(analytics?.reports_by_status.find((r) => r.status === statusName)?.count ?? 0);
+  const totalReports = (analytics?.reports_by_status || []).reduce((sum, r) => sum + num(r.count), 0);
+  const reportEntities = (analytics?.reports_by_entity || []).map((r) => ({
+    entity_type: r.entity_type,
+    count: r.count,
+  }));
+  const reportReasons = (analytics?.reports_by_reason || []).map((r) => ({ reason: r.reason, count: r.count }));
+
   return (
     <div>
       <PageHeader
         title="Reports"
         subtitle="Issues flagged by customers. Open a report to review it and record your decision."
         actions={
-          <Button variant="secondary" size="sm" onClick={() => void load()}>
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => {
+              void load();
+              void loadAnalytics();
+            }}
+          >
             <RefreshCw className="h-4 w-4" /> Refresh
           </Button>
         }
       />
 
-      <div className="mb-4 max-w-xs">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <StatCard label="Total reports" value={totalReports} />
+        <StatCard label="Open" value={countByStatus('open')} />
+        <StatCard label="Resolved" value={countByStatus('resolved')} />
+        <StatCard label="Dismissed" value={countByStatus('dismissed')} />
+      </div>
+
+      {analytics ? (
+        <>
+          <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-3">
+            <ChartCard title="Reports — last 30 days" subtitle="New reports per day" className="xl:col-span-2">
+              <ReportsTrendChart data={analytics.daily} />
+            </ChartCard>
+            <ChartCard title="Reports by status" subtitle="Open, resolved and dismissed">
+              <DonutChart data={analytics.reports_by_status} emptyText="No reports yet." />
+            </ChartCard>
+          </div>
+          <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-2">
+            <ChartCard title="Reports by type" subtitle="What users report most">
+              <CategoryBarChart data={reportEntities} nameKey="entity_type" emptyText="No reports yet." />
+            </ChartCard>
+            <ChartCard title="Top report reasons" subtitle="Most common report reasons">
+              <CategoryBarChart data={reportReasons} nameKey="reason" color="#d97706" emptyText="No reports yet." />
+            </ChartCard>
+          </div>
+        </>
+      ) : null}
+
+      <div className="mb-4 mt-6 max-w-xs">
         <Select
           value={status}
           onChange={(e) => {

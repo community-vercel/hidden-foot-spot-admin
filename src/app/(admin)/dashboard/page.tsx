@@ -14,11 +14,20 @@ import {
 } from 'lucide-react';
 import { apiGet } from '@/lib/api';
 import { fmtDate, fmtDateTime, fmtMoney, fmtTime } from '@/lib/format';
-import type { Stats } from '@/lib/types';
+import type { Analytics, Stats } from '@/lib/types';
 import { Badge, Button, ErrorState, PageHeader, Skeleton, StatCard, TableWrap, cardCls, tdCls, thCls } from '@/components/ui';
+import {
+  ActivityChart,
+  CategoryBarChart,
+  ChartCard,
+  DonutChart,
+  ReportsTrendChart,
+  RevenueChart,
+} from '@/components/charts';
 
 export default function DashboardPage() {
   const [stats, setStats] = useState<Stats | null>(null);
+  const [analytics, setAnalytics] = useState<Analytics | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -26,8 +35,12 @@ export default function DashboardPage() {
     setLoading(true);
     setError(null);
     try {
-      const data = await apiGet<Stats>('/admin/stats');
-      setStats(data);
+      const [statsData, analyticsData] = await Promise.all([
+        apiGet<Stats>('/admin/stats'),
+        apiGet<Analytics>('/admin/analytics'),
+      ]);
+      setStats(statsData);
+      setAnalytics(analyticsData);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not load dashboard statistics.');
     } finally {
@@ -49,6 +62,10 @@ export default function DashboardPage() {
           ))}
         </div>
         <Skeleton className="mt-6 h-64" />
+        <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-2">
+          <Skeleton className="h-72" />
+          <Skeleton className="h-72" />
+        </div>
       </div>
     );
   }
@@ -62,12 +79,14 @@ export default function DashboardPage() {
     );
   }
 
-  const restaurantBars = [
-    { label: 'Approved', value: stats.restaurants_approved, bar: 'bg-emerald-500' },
-    { label: 'Pending review', value: stats.restaurants_pending, bar: 'bg-amber-500' },
-    { label: 'Suspended', value: stats.restaurants_suspended, bar: 'bg-red-500' },
+  const restaurantStatus = [
+    { status: 'approved', label: 'Approved', count: stats.restaurants_approved },
+    { status: 'pending', label: 'Pending review', count: stats.restaurants_pending },
+    { status: 'suspended', label: 'Suspended', count: stats.restaurants_suspended },
   ];
-  const maxBar = Math.max(1, ...restaurantBars.map((r) => r.value));
+  const reportStatus = (analytics?.reports_by_status || []).map((r) => ({ status: r.status, count: r.count }));
+  const reportEntities = (analytics?.reports_by_entity || []).map((r) => ({ entity_type: r.entity_type, count: r.count }));
+  const reportReasons = (analytics?.reports_by_reason || []).map((r) => ({ reason: r.reason, count: r.count }));
 
   return (
     <div>
@@ -92,31 +111,83 @@ export default function DashboardPage() {
         <StatCard label="Open reports" value={stats.reports_open} sub={`${stats.administrators} administrator(s)`} icon={<Flag className="h-5 w-5" />} />
       </div>
 
-      <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-3">
-        <div className={`${cardCls} p-5`}>
-          <h2 className="text-sm font-semibold text-stone-900">Restaurants by status</h2>
-          <p className="mt-1 text-xs text-stone-500">Out of {stats.restaurants_total} listings</p>
-          <div className="mt-4 space-y-4">
-            {restaurantBars.map((row) => (
-              <div key={row.label}>
-                <div className="mb-1 flex items-center justify-between text-sm">
-                  <span className="text-stone-600">{row.label}</span>
-                  <span className="font-semibold text-stone-900">{row.value}</span>
-                </div>
-                <div className="h-2.5 overflow-hidden rounded-full bg-stone-100">
-                  <div className={`h-full rounded-full ${row.bar}`} style={{ width: `${Math.max(4, (row.value / maxBar) * 100)}%` }} />
-                </div>
-              </div>
-            ))}
-          </div>
-          <div className="mt-6 flex gap-2">
-            <Link href="/restaurants?status=pending" className="text-sm font-semibold text-teal-700 hover:underline">
-              Review pending restaurants →
-            </Link>
-          </div>
-        </div>
+      {analytics ? (
+        <>
+          <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-3">
+            <ChartCard
+              title="Activity — last 30 days"
+              subtitle="New reservations and ticket bookings per day"
+              className="xl:col-span-2"
+            >
+              <ActivityChart data={analytics.daily} />
+            </ChartCard>
 
-        <div className={`${cardCls} p-5 xl:col-span-2`}>
+            <ChartCard
+              title="Reports by status"
+              subtitle="Open, resolved and dismissed reports"
+              action={
+                <Link href="/reports" className="text-xs font-semibold text-teal-700 hover:underline">
+                  View reports
+                </Link>
+              }
+            >
+              <DonutChart data={reportStatus} emptyText="No reports yet." />
+            </ChartCard>
+          </div>
+
+          <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-3">
+            <ChartCard
+              title="Confirmed ticket revenue — last 30 days"
+              subtitle="Daily confirmed booking revenue"
+              className="xl:col-span-2"
+            >
+              <RevenueChart data={analytics.daily} mode="daily" />
+            </ChartCard>
+
+            <ChartCard title="Reports by type" subtitle="What users report most">
+              <CategoryBarChart data={reportEntities} nameKey="entity_type" emptyText="No reports yet." />
+            </ChartCard>
+          </div>
+
+          <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-3">
+            <ChartCard
+              title="Restaurants by status"
+              subtitle={`Out of ${stats.restaurants_total} listings`}
+              action={
+                <Link href="/restaurants?status=pending" className="text-xs font-semibold text-teal-700 hover:underline">
+                  Review pending
+                </Link>
+              }
+            >
+              <DonutChart data={restaurantStatus} />
+            </ChartCard>
+
+            <ChartCard title="Top report reasons" subtitle="Most common report reasons">
+              <CategoryBarChart data={reportReasons} nameKey="reason" color="#d97706" emptyText="No reports yet." />
+            </ChartCard>
+
+            <ChartCard title="Revenue — last 6 months" subtitle="Confirmed ticket revenue by month">
+              <RevenueChart data={analytics.monthly_revenue} mode="monthly" />
+            </ChartCard>
+          </div>
+
+          <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-3">
+            <ChartCard title="Reports — last 30 days" subtitle="New reports per day" className="xl:col-span-2">
+              <ReportsTrendChart data={analytics.daily} />
+            </ChartCard>
+            <ChartCard title="Reservations by status" subtitle="All time">
+              <DonutChart
+                data={analytics.reservations_by_status}
+                labelKey="status"
+                emptyText="No reservations yet."
+              />
+            </ChartCard>
+          </div>
+        </>
+      ) : null}
+
+      <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-3">
+        <div className={`${cardCls} p-5 xl:col-span-3`}>
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-semibold text-stone-900">Recent reservations</h2>
             <Link href="/reservations" className="text-xs font-semibold text-teal-700 hover:underline">

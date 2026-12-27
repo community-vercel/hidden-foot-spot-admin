@@ -75,6 +75,23 @@ export interface Stats {
   }>;
 }
 
+export interface Analytics {
+  daily: Array<{
+    date: string;
+    reservations: number;
+    bookings: number;
+    revenue: string | number;
+    new_users: number;
+    reports: number;
+  }>;
+  monthly_revenue: Array<{ month: string; revenue: string | number; bookings: number }>;
+  reports_by_status: Array<{ status: string; count: number }>;
+  reports_by_entity: Array<{ entity_type: string; count: number }>;
+  reports_by_reason: Array<{ reason: string; count: number }>;
+  reservations_by_status: Array<{ status: string; count: number }>;
+  bookings_by_status: Array<{ status: string; count: number }>;
+}
+
 export interface RestaurantListItem {
   id: string;
   owner_id: string;
