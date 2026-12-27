@@ -181,6 +181,37 @@ export async function apiDelete<T>(path: string) {
   return res.data;
 }
 
+export async function uploadImages(files: File[]): Promise<string[]> {
+  const stored = getStoredAuth();
+  const form = new FormData();
+  for (const file of files) form.append('images', file);
+  let res: Response;
+  try {
+    res = await fetch(`${API_BASE}/uploads`, {
+      method: 'POST',
+      headers: stored?.tokens?.accessToken
+        ? { Authorization: `Bearer ${stored.tokens.accessToken}` }
+        : undefined,
+      body: form,
+    });
+  } catch {
+    throw new ApiError(`Could not reach the API at ${API_ORIGIN}. Is the backend running?`, 0);
+  }
+  const payload = await res.json().catch(() => null);
+  if (!res.ok || !payload?.success) {
+    throw new ApiError(
+      payload?.message || `Upload failed (${res.status}).`,
+      res.status,
+      payload?.errors,
+    );
+  }
+  const filesData = payload?.data?.files;
+  if (!Array.isArray(filesData)) return [];
+  return filesData
+    .map((f: Record<string, unknown>) => String(f.absolute_url || f.url || ''))
+    .filter(Boolean);
+}
+
 export async function loginRequest(email: string, password: string) {
   const res = await apiRequest<AuthResult>('/auth/login', {
     method: 'POST',

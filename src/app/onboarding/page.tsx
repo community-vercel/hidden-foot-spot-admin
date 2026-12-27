@@ -11,7 +11,7 @@ import {
   Save,
   UtensilsCrossed,
 } from 'lucide-react';
-import { Button, Input, Textarea, inputCls, labelCls } from '@/components/ui';
+import { Button, ImageUpload, Input, Textarea, inputCls, labelCls } from '@/components/ui';
 import {
   AUDIT_CHECKLIST,
   DAY_NAMES,
@@ -30,6 +30,7 @@ import {
   normalizeOnboardingData,
   resendOnboardingLink,
   updateOnboardingDraft,
+  uploadOnboardingImages,
   verifyOnboardingCode,
   type OnboardingCuisine,
   type OnboardingData,
@@ -790,13 +791,17 @@ export default function OnboardingPage() {
                 onChange={(event) => setField('website', event.target.value)}
               />
             </div>
-            <Input
-              label="Cover image URL"
-              name="coverImageUrl"
-              type="url"
+            <ImageUpload
+              label="Cover image"
               value={data.coverImageUrl}
-              onChange={(event) => setField('coverImageUrl', event.target.value)}
-              placeholder="https://..."
+              onChange={(url) => setField('coverImageUrl', url)}
+              upload={async (file) => {
+                const urls = await uploadOnboardingImages([file], { accessToken, resumeToken });
+                if (!urls.length) throw new Error('Upload failed. Try again.');
+                return urls[0];
+              }}
+              previewClassName="h-32 w-full sm:w-64"
+              hint="PNG, JPG or WebP."
             />
           </SectionCard>
 

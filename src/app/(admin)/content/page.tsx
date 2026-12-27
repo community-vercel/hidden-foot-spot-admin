@@ -12,6 +12,7 @@ import {
   ConfirmModal,
   EmptyState,
   ErrorState,
+  ImageUpload,
   Input,
   Modal,
   PageHeader,
@@ -231,7 +232,7 @@ export default function ContentPage() {
           />
           <Input label="Title (optional)" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
           <Textarea label="Content" rows={6} value={form.content} onChange={(e) => setForm({ ...form, content: e.target.value })} placeholder="The copy shown on the website…" />
-          <Input label="Image URL (optional)" value={form.imageUrl} onChange={(e) => setForm({ ...form, imageUrl: e.target.value })} placeholder="/uploads/images/hero.jpg" />
+          <ImageUpload label="Image (optional)" value={form.imageUrl} onChange={(url) => setForm({ ...form, imageUrl: url })} previewClassName="h-28 w-44" hint="PNG, JPG or WebP." />
           <label className="flex items-center gap-2 text-sm font-medium text-stone-700">
             <input
               type="checkbox"

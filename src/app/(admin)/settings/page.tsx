@@ -9,6 +9,7 @@ import { errorMessage, initials } from '@/lib/format';
 import { useAuth, useToast } from '@/components/providers';
 import {
   Button,
+  ImageUpload,
   Input,
   PageHeader,
   Select,
@@ -156,7 +157,7 @@ export default function SettingsPage() {
               <Input label="Email" type="email" value={email} disabled hint="Email cannot be changed here." onChange={() => undefined} />
               <Input label="Phone" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+84 …" />
             </div>
-            <Input label="Avatar URL (optional)" value={avatarUrl} onChange={(e) => setAvatarUrl(e.target.value)} placeholder="/uploads/images/avatar.png" />
+            <ImageUpload label="Avatar (optional)" value={avatarUrl} onChange={setAvatarUrl} previewClassName="h-20 w-20 rounded-full" hint="PNG, JPG or WebP." />
             {languageOptions ? (
               <Select label="Preferred language" value={preferredLanguage} onChange={(e) => setPreferredLanguage(e.target.value)}>
                 {languageOptions.map((l) => (

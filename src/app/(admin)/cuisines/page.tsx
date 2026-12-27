@@ -12,6 +12,7 @@ import {
   ConfirmModal,
   EmptyState,
   ErrorState,
+  ImageUpload,
   Input,
   Modal,
   PageHeader,
@@ -238,7 +239,7 @@ export default function CuisinesPage() {
             hint="Lowercase letters, numbers and hyphens only."
           />
           <Textarea label="Description" rows={3} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
-          <Input label="Icon URL (optional)" value={form.iconUrl} onChange={(e) => setForm({ ...form, iconUrl: e.target.value })} placeholder="/uploads/images/cuisine.png" />
+          <ImageUpload label="Icon (optional)" value={form.iconUrl} onChange={(url) => setForm({ ...form, iconUrl: url })} previewClassName="h-24 w-24" hint="PNG, JPG or WebP." />
           <div className="grid grid-cols-2 gap-4">
             <Input label="Sort order" type="number" min={0} value={form.sortOrder} onChange={(e) => setForm({ ...form, sortOrder: e.target.value })} />
             <label className="flex items-end gap-2 pb-2 text-sm font-medium text-stone-700">

@@ -476,3 +476,39 @@ export async function getOnboardingCuisines(): Promise<OnboardingCuisine[]> {
 export function getOnboardingXFactors() {
   return request<OnboardingXFactor[]>('/x-factors');
 }
+
+export async function uploadOnboardingImages(
+  files: File[],
+  auth: { accessToken?: string | null; resumeToken?: string | null },
+): Promise<string[]> {
+  const form = new FormData();
+  for (const file of files) form.append('images', file);
+  const path = auth.resumeToken
+    ? `/onboarding/drafts/${encodeURIComponent(auth.resumeToken)}/uploads`
+    : '/onboarding/uploads';
+  let res: Response;
+  try {
+    res = await fetch(`${API_BASE}${path}`, {
+      method: 'POST',
+      headers: auth.accessToken ? { Authorization: `Bearer ${auth.accessToken}` } : undefined,
+      body: form,
+    });
+  } catch {
+    throw new OnboardingApiError(
+      'Could not reach the Hidden Food Spots API. Check your connection and try again.',
+      0,
+    );
+  }
+  const payload = await res.json().catch(() => null);
+  if (!res.ok || !payload?.success) {
+    throw new OnboardingApiError(
+      payload?.message || `Upload failed (${res.status}).`,
+      res.status,
+    );
+  }
+  const filesData = payload?.data?.files;
+  if (!Array.isArray(filesData)) return [];
+  return filesData
+    .map((f: Record<string, unknown>) => String(f.absolute_url || f.url || ''))
+    .filter(Boolean);
+}

@@ -26,6 +26,7 @@ import {
   ConfirmModal,
   ErrorState,
   Field,
+  ImageUpload,
   Input,
   Modal,
   RatingStars,
@@ -512,7 +513,7 @@ export default function RestaurantDetailPage() {
                       </option>
                     ))}
                   </Select>
-                  <Input label="Cover image URL" value={form.coverImageUrl} onChange={(e) => setForm({ ...form, coverImageUrl: e.target.value })} placeholder="/uploads/images/cover.jpg" />
+                  <ImageUpload label="Cover image" value={form.coverImageUrl} onChange={(url) => setForm({ ...form, coverImageUrl: url })} previewClassName="h-24 w-full" hint="PNG, JPG or WebP." />
                 </div>
                 <label className="flex items-center gap-2 text-sm font-medium text-stone-700">
                   <input
