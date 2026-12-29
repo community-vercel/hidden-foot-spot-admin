@@ -418,6 +418,7 @@ export interface Language {
   is_active: boolean;
   is_default: boolean;
   sort_order: number;
+  countries?: string[];
   created_at: string;
   updated_at: string;
 }

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Pencil, Plus, RefreshCw, Star, Trash2 } from 'lucide-react';
-import { apiDelete, apiGet, apiPatch, apiPost } from '@/lib/api';
+import { apiDelete, apiGet, apiPatch, apiPost, apiPut } from '@/lib/api';
 import type { Language } from '@/lib/types';
 import { errorMessage, fmtDate } from '@/lib/format';
 import { useToast } from '@/components/providers';
@@ -27,9 +27,27 @@ interface LangForm {
   nativeName: string;
   sortOrder: string;
   isActive: boolean;
+  countries: string;
 }
 
-const EMPTY: LangForm = { code: '', name: '', nativeName: '', sortOrder: '0', isActive: true };
+const EMPTY: LangForm = {
+  code: '',
+  name: '',
+  nativeName: '',
+  sortOrder: '0',
+  isActive: true,
+  countries: '',
+};
+
+const parseCountries = (value: string) =>
+  Array.from(
+    new Set(
+      value
+        .split(/[\s,;]+/)
+        .map((code) => code.trim().toUpperCase())
+        .filter((code) => /^[A-Z]{2}$/.test(code)),
+    ),
+  );
 
 export default function LanguagesPage() {
   const { toast } = useToast();
@@ -75,6 +93,7 @@ export default function LanguagesPage() {
       nativeName: lang.native_name,
       sortOrder: String(lang.sort_order ?? 0),
       isActive: Boolean(lang.is_active),
+      countries: (lang.countries || []).join(', '),
     });
     setFormOpen(true);
   }
@@ -90,7 +109,13 @@ export default function LanguagesPage() {
           sortOrder: Number(form.sortOrder || 0),
           isActive: form.isActive,
         });
-        setItems((prev) => prev.map((l) => (l.code === updated.code ? updated : l)));
+        const withCountries = await apiPut<Language>(
+          `/admin/languages/${editing.code}/countries`,
+          { countries: parseCountries(form.countries) },
+        );
+        setItems((prev) =>
+          prev.map((l) => (l.code === updated.code ? { ...updated, countries: withCountries.countries } : l)),
+        );
         toast('success', 'Language updated.');
       } else {
         const created = await apiPost<Language>('/admin/languages', {
@@ -100,7 +125,15 @@ export default function LanguagesPage() {
           sortOrder: Number(form.sortOrder || 0),
           isActive: form.isActive,
         });
-        setItems((prev) => [...prev, created].sort((a, b) => a.sort_order - b.sort_order || a.name.localeCompare(b.name)));
+        const withCountries = await apiPut<Language>(
+          `/admin/languages/${created.code}/countries`,
+          { countries: parseCountries(form.countries) },
+        );
+        setItems((prev) =>
+          [...prev, { ...created, countries: withCountries.countries }].sort(
+            (a, b) => a.sort_order - b.sort_order || a.name.localeCompare(b.name),
+          ),
+        );
         toast('success', 'Language added.');
       }
       setFormOpen(false);
@@ -185,6 +218,7 @@ export default function LanguagesPage() {
                 <th className={thCls}>Code</th>
                 <th className={thCls}>Native name</th>
                 <th className={thCls}>Sort</th>
+                <th className={thCls}>Countries</th>
                 <th className={thCls}>Status</th>
                 <th className={thCls}>Added</th>
                 <th className={thCls}>Actions</th>
@@ -208,6 +242,13 @@ export default function LanguagesPage() {
                   </td>
                   <td className={tdCls}>{l.native_name}</td>
                   <td className={tdCls}>{l.sort_order}</td>
+                  <td className={tdCls}>
+                    {l.countries && l.countries.length > 0 ? (
+                      <span className="text-xs text-stone-600">{l.countries.join(', ')}</span>
+                    ) : (
+                      <span className="text-xs text-stone-400">None</span>
+                    )}
+                  </td>
                   <td className={tdCls}>{l.is_active ? <Badge value="approved">Active</Badge> : <Badge value="draft">Inactive</Badge>}</td>
                   <td className={tdCls}>{fmtDate(l.created_at)}</td>
                   <td className={tdCls}>
@@ -257,6 +298,13 @@ export default function LanguagesPage() {
           />
           <Input label="Name (English)" required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Vietnamese" />
           <Input label="Native name" required value={form.nativeName} onChange={(e) => setForm({ ...form, nativeName: e.target.value })} placeholder="Tiếng Việt" />
+          <Input
+            label="Countries"
+            value={form.countries}
+            onChange={(e) => setForm({ ...form, countries: e.target.value })}
+            placeholder="PT, BR, AO"
+            hint="2-letter ISO country codes. Users in these countries get this language when they have not chosen a language."
+          />
           <div className="grid grid-cols-2 gap-4">
             <Input label="Sort order" type="number" min={0} value={form.sortOrder} onChange={(e) => setForm({ ...form, sortOrder: e.target.value })} />
             <label className="flex items-end gap-2 pb-2 text-sm font-medium text-stone-700">
