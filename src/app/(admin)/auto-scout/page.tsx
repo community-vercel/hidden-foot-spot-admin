@@ -29,6 +29,7 @@ interface Location {
 interface Job {
   id: string;
   status: string;
+  requested_count?: number;
   requestedCount?: number;
   restaurants_discovered: number;
   successfully_processed: number;
@@ -92,19 +93,20 @@ function AutoScoutPage() {
     }
   }, [toast]);
 
-  const loadJobs = useCallback(async () => {
-    setLoadingJobs(true);
+  const loadJobs = useCallback(async (silent = false) => {
+    if (!silent) setLoadingJobs(true);
     setErrorJobs(null);
     try {
-      const jobsResult = await apiGet<{ jobs: Job[]; total: number }>('/admin/scout/jobs', {
+      const jobsResult = await apiGet<Job[] | { jobs: Job[] }>('/admin/scout/jobs', {
         page: '1',
         limit: '50',
       });
-      setJobs(jobsResult?.jobs || []);
+      const list = Array.isArray(jobsResult) ? jobsResult : jobsResult?.jobs;
+      setJobs(list || []);
     } catch (err) {
       setErrorJobs(err instanceof Error ? err.message : 'Could not load scouting jobs.');
     } finally {
-      setLoadingJobs(false);
+      if (!silent) setLoadingJobs(false);
     }
   }, []);
 
@@ -112,6 +114,13 @@ function AutoScoutPage() {
     void loadCountries();
     void loadJobs();
   }, [loadCountries, loadJobs]);
+
+  const hasRunningJob = jobs.some((j) => j.status === 'pending' || j.status === 'processing');
+  useEffect(() => {
+    if (!hasRunningJob) return;
+    const timer = setInterval(() => void loadJobs(true), 3000);
+    return () => clearInterval(timer);
+  }, [hasRunningJob, loadJobs]);
 
   const handleStart = useCallback(async () => {
     if (!countryId) {
@@ -259,7 +268,7 @@ function AutoScoutPage() {
               {jobs.map((j) => (
                 <tr key={j.id} className="hover:bg-stone-50">
                   <td className={tdCls}>{j.id.slice(0, 8)}...</td>
-                  <td className={tdCls}>{j.requestedCount || 0}</td>
+                  <td className={tdCls}>{j.requested_count ?? j.requestedCount ?? 0}</td>
                   <td className={tdCls}>{j.restaurants_discovered || 0}</td>
                   <td className={tdCls}>{j.successfully_processed || 0}</td>
                   <td className={tdCls}>{j.duplicates_skipped || 0}</td>
