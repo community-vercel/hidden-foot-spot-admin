@@ -49,8 +49,16 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen bg-stone-100">
-      <div className="hidden w-[42%] flex-col justify-between bg-stone-900 p-10 text-white lg:flex">
+    <div className="flex min-h-screen bg-gradient-to-br from-stone-100 via-white to-stone-100">
+      <div className="relative hidden w-[42%] flex-col justify-between overflow-hidden bg-gradient-to-br from-stone-900 via-stone-900 to-teal-950 p-10 text-white lg:flex">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-teal-500/20 blur-3xl"
+        />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-emerald-500/10 blur-3xl"
+        />
         <div className="flex items-center gap-3">
           <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-teal-600">
             <UtensilsCrossed className="h-5 w-5" />
@@ -72,7 +80,7 @@ export default function LoginPage() {
               ['4', 'Roles protected'],
               ['100%', 'API integrated'],
             ].map(([v, l]) => (
-              <div key={l} className="rounded-2xl bg-white/10 px-3 py-4">
+              <div key={l} className="rounded-2xl bg-white/10 px-3 py-4 ring-1 ring-white/10 backdrop-blur">
                 <p className="text-xl font-bold">{v}</p>
                 <p className="mt-1 text-[11px] uppercase tracking-wide text-stone-400">{l}</p>
               </div>
@@ -94,8 +102,11 @@ export default function LoginPage() {
             </div>
           </div>
 
-          <div className="rounded-3xl border border-stone-200 bg-white p-6 shadow-sm sm:p-8">
-            <h2 className="text-xl font-bold text-stone-900">Sign in</h2>
+          <div className="rounded-[28px] border border-stone-200 bg-white p-6 shadow-xl shadow-stone-900/5 sm:p-8">
+            <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-teal-50 text-teal-700 ring-1 ring-teal-100">
+              <Lock className="h-5 w-5" />
+            </div>
+            <h2 className="text-2xl font-bold tracking-tight text-stone-900">Sign in</h2>
             <p className="mt-1 text-sm text-stone-500">Use your administrator account to continue.</p>
 
             {error ? (
@@ -107,7 +118,7 @@ export default function LoginPage() {
 
             <form onSubmit={(e) => void onSubmit(e)} className="mt-6 space-y-4">
               <div>
-                <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-stone-700">
+                <label htmlFor="email" className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-stone-500">
                   Email address
                 </label>
                 <div className="relative">
@@ -120,12 +131,12 @@ export default function LoginPage() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="admin@hiddenfoodspots.com"
-                    className="w-full rounded-lg border border-stone-300 bg-white py-2 pl-10 pr-3 text-sm shadow-sm outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/25"
+                    className="w-full rounded-xl border border-stone-300 bg-white py-2.5 pl-10 pr-3 text-sm shadow-sm outline-none transition focus:border-teal-500 focus:ring-2 focus:ring-teal-500/25"
                   />
                 </div>
               </div>
               <div>
-                <label htmlFor="password" className="mb-1.5 block text-sm font-medium text-stone-700">
+                <label htmlFor="password" className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-stone-500">
                   Password
                 </label>
                 <div className="relative">
@@ -138,15 +149,14 @@ export default function LoginPage() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••"
-                    className="w-full rounded-lg border border-stone-300 bg-white py-2 pl-10 pr-3 text-sm shadow-sm outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/25"
+                    className="w-full rounded-xl border border-stone-300 bg-white py-2.5 pl-10 pr-3 text-sm shadow-sm outline-none transition focus:border-teal-500 focus:ring-2 focus:ring-teal-500/25"
                   />
                 </div>
               </div>
-              <Button type="submit" loading={busy} className="w-full">
+              <Button type="submit" loading={busy} className="h-11 w-full text-sm font-semibold">
                 Sign in to dashboard
               </Button>
             </form>
-
           </div>
           <p className="mt-4 text-center text-xs text-stone-400">
             Access is restricted to accounts with the <span className="font-semibold">admin</span> role.
