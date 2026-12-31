@@ -411,6 +411,24 @@ export interface ContentBlock {
   updated_by_name?: string | null;
 }
 
+export interface BroadcastCampaign {
+  id: string;
+  title: string;
+  body: string;
+  image_url: string | null;
+  audience: 'all' | 'customer' | 'owner';
+  status: 'draft' | 'sent';
+  sent_count: number;
+  failed_count: number;
+  sent_at: string | null;
+  created_by: string | null;
+  sent_by: string | null;
+  created_at: string;
+  updated_at: string;
+  created_by_name?: string | null;
+  sent_by_name?: string | null;
+}
+
 export interface Language {
   code: string;
   name: string;
